@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Roblox Card Creator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Rubik+Bubbles&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Coiny&display=swap" rel="stylesheet">
+<style>
+/* --------------------------------------------------------------------- */
+/* STILI CSS (Aggiunto il nuovo stile PIN a 4 box e MODALI)    */
+/* --------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  /* RIPRISTINO SFONDO: Sfondo scuro con immagine generica e blur */
+  background: url('https://images.pexels.com/photos/19670/pexels-photo.jpg') no-repeat center center fixed;
+  background-size: cover;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+canvas#snowCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* APPLICA LO STILE UNIFORME A TUTTI I CONTENITORI PRINCIPALI */
+.container, .card-page, #friendsFrame, #updatesFrame, #settingsFrame, #removeFriendFrame, #createPinFrame, #loginFrame, #pinCheckFrame, #pinConfirmFrame {
+  position: relative;
+  z-index: 3;
+  width: 90%;
+  max-width: 400px;
+  background: rgba(0, 0, 0, 0.9);
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  backdrop-filter: blur(5px);
+  transition: all 0.3s ease;
+  margin-top: 20px; /* Spazio per la parte superiore */
+}
+/* Allineamento al centro */
+.container, .card-page, #friendsFrame, #updatesFrame, #settingsFrame, #removeFriendFrame, #createPinFrame, #loginFrame, #pinCheckFrame, #pinConfirmFrame {
+    top: 0;
+    margin-bottom: 90px; /* Spazio sufficiente sopra la bottom-bar */
+}
+
+/* Padding applicato direttamente al form, alla lista amici e agli aggiornamenti */
+.container, #friendsFrame, #updatesFrame, #settingsFrame, #removeFriendFrame, #createPinFrame, #loginFrame, #pinCheckFrame, #pinConfirmFrame {
+  padding: 20px; 
+}
+
+/* Rendi il frame Impostazioni scrollabile e assicurati che non sia coperto */
+#settingsFrame {
+    max-height: calc(100vh - 140px); /* 140px = Distanza dalla barra inferiore + padding + margini */
+    overflow-y: auto; 
+}
+
+input, textarea, select {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(0,0,0,0.8);
+  border: 2px solid #000;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  box-sizing: border-box;
+  transition: 0.3s;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+/* Nasconde input di tipo color standard */
+input[type="color"] { display: none; }
+
+/* ------------------------- NUOVO STILE PIN A 4 BOX COMPATTATO ------------------------- */
+
+/* Contenitore per allineare i 4 box */
+.pin-input-container {
+    display: flex;
+    justify-content: center; /* Centra il blocco di PIN */
+    gap: 5px; /* Spazio RIDOTTO tra i box (prima era 10px) */
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+/* Stile per i singoli box PIN */
+.pin-input {
+    width: 50px; /* Larghezza fissa leggermente ridotta */
+    height: 50px;
+    text-align: center;
+    font-size: 24px; /* Numeri grandi */
+    font-weight: bold;
+    padding: 0; /* Rimuovi il padding di default */
+    border: 2px solid #000;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    transition: 0.3s;
+    /* Assicurati che sia a cifra singola (non aumenta la larghezza) */
+    box-sizing: border-box; 
+    /* Disabilita le frecce su input type="number" */
+    -moz-appearance: textfield; 
+}
+/* Rimuovi frecce da input type="number" per Chrome/Safari */
+.pin-input::-webkit-outer-spin-button,
+.pin-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.pin-input:focus {
+    border-color: #00d4ff;
+    box-shadow: 0 0 10px #00d4ff;
+    outline: none;
+}
+
+/* -------------------------------------------------------------------------- */
+
+
+input:focus, textarea:focus, select:focus {
+  border-color: #555;
+  box-shadow: 0 0 8px #555;
+  outline: none;
+}
+
+textarea { height: 80px; resize: none; }
+
+.btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 14px;
+  background: linear-gradient(90deg, #0074ff, #00d4ff);
+  color: white;
+  border: none;
+  font-size: 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 10px #00d4ff;
+}
+
+.btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #00d4ff;
+}
+.btn:disabled {
+    background: #555; /* Stile per pulsante disabilitato */
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+
+.rolimons-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 2px 4px;
+  background: #0074ff;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  font-size: 10px;
+  width: auto;
+}
+
+.rolimons-btn img {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 3px;
+  width: 14px;
+  height: auto;
+}
+
+.rolimons-btn:hover {
+  background: #005bb5;
+  transform: scale(1.05);
+}
+
+.card-page {
+  display: none;
+  text-align: center;
+  padding: 0; 
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 0.5s ease-out;
+}
+
+.card-page.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.card-front {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto; 
+  border-radius: 15px;
+  padding: 20px; 
+  box-sizing: border-box;
+  text-align: center;
+  background: none; 
+  backdrop-filter: none;
+  border: none;
+  position: relative;
+  overflow: hidden; /* Importante per contenere i fiocchi di neve sulla card principale */
+}
+
+/* --- CORREZIONE: ELEMENTO DECORAZIONE SFONDO NOME --- */
+#nameDecoration {
+    position: absolute;
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    /* Modifiche per evitare il taglio del fiocco da 45px */
+    min-height: 45px; /* Spazio minimo garantito per il fiocco */
+    padding-top: 5px; /* Aggiunge un po' di spazio sopra */
+    /* Immagine del fiocco (solo se lo stile è GHIACCIO) */
+    background-size: 45px; /* Dimensione del fiocco */
+    background-repeat: no-repeat;
+    /* --- MODIFICA APPLICATA QUI: -3px alza il fiocco di 3px (meno di -5px) --- */
+    background-position: center -0px; 
+    z-index: -1; 
+    opacity: 0.9;
+    transition: all 0.5s ease;
+}
+
+/* --- ANIMAZIONE FIOCCHI DI NEVE CADENTI --- */
+
+/* Contenitore Fiocchi sulla propria Card (Grande) */
+#cardName #snowParticlesContainer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden; 
+    pointer-events: none;
+    z-index: 100; 
+}
+
+/* Non mostrare il contenitore dei fiocchi per gli amici */
+.friend-card .info .name #snowParticlesContainer,
+.friend-card .info .name .snow-particle {
+    display: none !important;
+}
+
+
+.snow-particle {
+    position: absolute;
+    width: 15px; /* Base Dimensioni */
+    height: 15px;
+    background-image: url('https://purepng.com/public/uploads/large/purepng.com-snowflakessnowflakesicecrystalssnow-1411527100035s7hjo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    top: -20px; 
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1; 
+    animation-name: snowflake-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+/* Animazione per i Fiocchi (usata solo per la tua card) */
+@keyframes snowflake-fall {
+    0% { 
+        transform: translateY(-20px) rotate(0deg); 
+        opacity: 0.9; /* Inizio Visibile */
+    }
+    10% { opacity: 0.9; } /* Mantieni opacità alta per l'inizio della caduta */
+    90% { opacity: 0.6; } /* Inizia a svanire */
+    /* L'altezza della caduta è limitata all'altezza del testo (100px) */
+    100% { 
+        transform: translateY(100px) rotate(360deg); 
+        opacity: 0; /* Fine: Completamente Trasparente */
+    }
+}
+
+/* --------------------------------------------------------------------- */
+
+
+/* Contenitore per Avatar e QR per alternarli */
+.avatar-container {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 10px;
+  /* Stili Cornice Base */
+  border-radius: 10px;
+  overflow: hidden; 
+  border: 2px solid #222;
+  box-shadow: 0 0 10px #222;
+  transition: all 0.3s ease;
+}
+
+/* Base per immagine */
+.avatar-container img {
+  background: url('https://i.ibb.co/N6jFshft/86706b7e573b823d68dd5e292bd4c4bc.jpg') no-repeat center center;
+  background-size: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.5s;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+}
+/* Reimposta bordi interni delle immagini */
+#avatarImg, #qrCode { border-radius: 0; border: none; box-shadow: none; }
+
+#avatarImg { opacity: 0; }
+#qrCode {
+  opacity: 0;
+  z-index: 10;
+  padding: 0; 
+}
+
+.card-image-visible #avatarImg { opacity: 1; z-index: 10; }
+.card-qr-visible #avatarImg { opacity: 0; z-index: 9; }
+
+/* QR Code ha z-index 10, ma viene nascosto se l'immagine è visibile, e non deve avere effetti sopra */
+.card-image-visible #qrCode { opacity: 0; z-index: 9; }
+.card-qr-visible #qrCode { opacity: 1; z-index: 10; } 
+
+
+/* QR Toggle Button */
+.qr-toggle-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 20;
+  padding: 5px;
+}
+
+.qr-toggle-btn img {
+  width: 28px;
+  height: 28px;
+  transition: transform 0.3s;
+}
+
+.qr-toggle-btn:hover img {
+  transform: scale(1.1);
+}
+
+h2 { margin: 8px 0; }
+p { margin: 4px 0; }
+
+.card-front p#cardAge {
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* Stile per il nome, di default bianco */
+#cardName {
+     font-family: 'Montserrat', sans-serif; 
+     color: #FFFFFF; 
+     font-size: 24px;
+     font-weight: 700;
+     margin-top: 10px;
+     padding: 5px 0;
+     transition: all 0.3s ease; 
+     position: relative; /* ESSENZIALE per #snowParticlesContainer e #nameDecoration */
+     z-index: 1; 
+}
+
+/* Stile GHIACCIO / Ice Gradient con Aura - USATO PER LA TUA CARD */
+.card-front.style-ice #cardName { 
+    /* Applica Coiny solo se lo stile è attivo */
+    font-family: 'Coiny', cursive; 
+    
+    /* Imposta un gradiente di sfondo animato */
+    background: linear-gradient(120deg, #d4f8ff, #a6ecff, #62ddff, #a6ecff, #d4f8ff);
+    background-size: 300% 300%; 
+    
+    /* Applica il gradiente al testo (effetto testo trasparente) */
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent; /* Rende il testo trasparente per mostrare il gradiente */
+
+    /* EFFETTO GHIACCIO INTENSO (AURA + CONTORNO) */
+    text-shadow: 
+        0 0 10px rgba(0, 220, 255, 0.7), /* Aura ciano esterna */
+        0 0 20px rgba(0, 160, 255, 0.5), /* Aura blu profonda */
+        1px 1px 0 #FFFFFF,               /* Contorno bianco base */
+        -1px -1px 0 #FFFFFF,
+        1px -1px 0 #FFFFFF,
+        -1px 1px 0 #FFFFFF;
+    
+    /* Avvia l'animazione */
+    animation: iceGradient 6s ease infinite;
+}
+
+/* Stile GHIACCIO / Ice Gradient con Aura - USATO PER LA CARD AMICO (solo stile, NO ANIMAZIONE) */
+.friend-card .info .name.style-ice {
+    /* Applica Coiny solo se lo stile è attivo */
+    font-family: 'Coiny', cursive; 
+    
+    /* CORREZIONE TAGLIO E DIMENSIONE: Manteniamo 14px (default) per allineare le grandezze */
+    font-size: 14px; /* Era 18px (troppo grande), ora 14px (default) */
+
+    /* Imposta il colore fisso e l'ombra senza il gradiente animato */
+    color: #a6ecff; /* Colore base ciano per visibilità */
+    
+    text-shadow: 
+        0 0 5px rgba(0, 220, 255, 0.8), 
+        0 0 10px rgba(0, 160, 255, 0.5);
+    
+    /* Rimuovi completamente il gradiente animato di sfondo */
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    animation: none;
+}
+
+
+/* MANTENERE IL DEFAULT WHITE PER IL TESTO DELLA LISTA AMICI */
+.friend-card .info .name {
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    /* Reimposta l'ombra per il default */
+    text-shadow: none; 
+    /* Assicurati che il font torni al default se lo stile non è applicato */
+    font-family: 'Montserrat', sans-serif; 
+    /* ESSENZIALE per il posizionamento dei fiocchi */
+    position: relative; 
+    
+    /* CORREZIONE TAGLIO: Assicuriamo che il testo non venga tagliato */
+    overflow: visible; /* Importante per i font grandi come Coiny */
+}
+
+
+@keyframes iceGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Stile specifico per l'hobby */
+#cardHobby {
+     white-space: pre-line;
+     font-family: 'Montserrat', sans-serif; /* Manteniamo il font originale per il resto */
+     color: #FFFFFF; /* Colore default per l'hobby */
+}
+
+
+#friendsList, #removeFriendList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.friend-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  text-align: left;
+}
+/* Stile per la Card Amico nella lista eliminazione */
+.friend-card.removable {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.friend-card img {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.friend-card .info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: white;
+}
+
+.friend-card .info .hobby {
+  font-size: 12px;
+  white-space: pre-line;
+  margin-top: 2px;
+  color: #ddd;
+}
+
+/* Stile per il bottone di eliminazione, usato ora in Impostazioni */
+.delete-btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 14px;
+  background: #ff4c4c;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+  font-size: 18px;
+  transition: all 0.3s;
+}
+
+.delete-btn:hover {
+  background: #cc0000;
+  transform: scale(1.02);
+}
+
+/* Bottone Rimuovi Amico (singola card) */
+.remove-friend-btn {
+    background: #cc0000;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+.remove-friend-btn:hover {
+    background: #990000;
+}
+
+
+/* Aggiornamenti specifici per il frame Aggiornamenti */
+#updatesFrame .patch-note {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    text-align: left;
+}
+#updatesFrame .patch-note h3 {
+    margin-top: 0;
+    color: #00d4ff;
+    font-size: 16px;
+}
+#updatesFrame .patch-note ul {
+    list-style: disc;
+    padding-left: 20px;
+    font-size: 14px;
+}
+#updatesFrame .patch-note li {
+    margin-bottom: 5px;
+}
+
+/* --- STILI BARRA INFERIORE --- */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background: rgba(0, 0, 0, 0.85); 
+  backdrop-filter: blur(8px); 
+  box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 0 0px;
+  z-index: 5;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease-out;
+}
+
+.bottom-bar.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bar-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s ease-in-out; 
+  transform: scale(1);
+}
+
+.bar-btn img {
+  width: 28px;
+  height: 28px;
+}
+
+.bar-btn:hover {
+  transform: scale(1.15); 
+}
+
+/* Stile per il bottone attivo */
+.bar-btn.active {
+    box-shadow: 0 0 10px rgba(0, 116, 255, 0.5); 
+    border-radius: 50%;
+    transform: scale(1.1) translateY(2px);
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+/* --------------------------------------------------------------------- */
+/* NUOVI STILI PER IL MODALE CUSTOM (alert/confirm/prompt) */
+/* --------------------------------------------------------------------- */
+
+/* Overlay scuro che copre tutto */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(3px);
+    z-index: 1000; /* Sopra tutti gli altri elementi */
+    display: none;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Contenitore del modale, riprende lo stile .container */
+.custom-modal-content {
+    width: 90%;
+    max-width: 350px;
+    background: rgba(0, 0, 0, 0.95);
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    padding: 20px;
+    text-align: center;
+    color: white;
+    transform: scale(0.8);
+    opacity: 0;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Stili specifici per gli elementi interni */
+.custom-modal-content h3 {
+    color: #00d4ff;
+    margin-top: 0;
+}
+
+.custom-modal-content p {
+    margin: 15px 0 20px 0;
+}
+
+/* Adattamento dell'input standard */
+.custom-modal-content input[type="text"] {
+    margin-bottom: 20px;
+    border-color: #0074ff;
+}
+
+/* Contenitore per i pulsanti */
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* Pulsanti modali (riprendono lo stile .btn) */
+.modal-buttons .btn {
+    width: 50%; /* Pulsanti affiancati */
+    margin-top: 0;
+}
+
+/* Stile per il pulsante 'Annulla' */
+.modal-buttons .btn.cancel-btn {
+    background: #555;
+    box-shadow: none;
+}
+.modal-buttons .btn.cancel-btn:hover {
+    background: #777;
+    transform: scale(1.05);
+}
+
+/* Stile per il pulsante singolo (solo Alert) */
+.modal-buttons .btn.single-btn {
+    width: 100%;
+}
+/* --------------------------------------------------------------------- */
+
+@media (max-width: 500px) {
+  input, textarea, .btn, .delete-btn, select { font-size: 14px; padding: 10px; }
+  .avatar-container { width: 120px; height: 120px; }
+  .container, #friendsFrame, #updatesFrame, #settingsFrame, #removeFriendFrame, #createPinFrame, #loginFrame, #pinCheckFrame, #pinConfirmFrame { padding: 15px; } 
+  .card-front { padding: 15px; }
+  /* Aggiustiamo la dimensione del font anche qui per il default, Coiny rimane a 14px */
+  .friend-card .info .name { font-size: 14px; } 
+  .friend-card .info .hobby { font-size: 10px; }
+  #settingsFrame { max-height: calc(100vh - 140px); }
+  .pin-input { width: 40px; height: 40px; font-size: 18px; } /* Adattamento per schermi piccoli */
+  .pin-input-container { gap: 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="custom-modal-overlay" id="customModalOverlay">
+    <div class="custom-modal-content" id="customModalContent">
+        <h3 id="modalTitle"></h3>
+        <p id="modalMessage"></p>
+        <input type="text" id="modalInput" style="display:none;" placeholder="Inserisci qui il testo">
+        <div class="modal-buttons" id="modalButtons">
+            </div>
+    </div>
+</div>
+<canvas id="snowCanvas"></canvas>
+
+<div id="loginFrame" class="container" style="display:none;">
+    <h2>Accedi alla tua Card</h2>
+    <input id="loginUserId" type="number" placeholder="ID Roblox">
+    <button class="btn" onclick="loginWithId()">Login</button>
+    <button class="btn" style="background: #555; margin-top: 10px;" onclick="animateFrame(formPage, homeBtn)">Non hai una Card? Registrati</button>
+</div>
+
+<div id="pinCheckFrame" class="container" style="display:none;">
+    <h2>Verifica PIN</h2>
+    <p>Inserisci il tuo PIN di 4 cifre per accedere.</p>
+    
+    <label style="display: block; margin-top: 15px;">PIN</label>
+    <div class="pin-input-container" id="checkPinContainer">
+        <input class="pin-input" type="number" id="checkPin1" maxlength="1" oninput="moveToNextPin(this, 'checkPin2')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="checkPin2" maxlength="1" oninput="moveToNextPin(this, 'checkPin3')" onkeydown="moveToPrevPin(event, 'checkPin1')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="checkPin3" maxlength="1" oninput="moveToNextPin(this, 'checkPin4')" onkeydown="moveToPrevPin(event, 'checkPin2')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="checkPin4" maxlength="1" oninput="loginPinConfirm(this)" onkeydown="moveToPrevPin(event, 'checkPin3')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+    </div>
+    <p id="pinCheckError" style="color: #ff4c4c; font-weight: bold; margin-top: 10px; display: none; text-align: center;"></p>
+    <button class="btn" onclick="loginPinConfirm(null)">Conferma PIN</button>
+    <button class="btn" style="background: #555; margin-top: 10px;" onclick="animateFrame(loginFrame, homeBtn)">Torna al Login</button>
+</div>
+
+<div id="createPinFrame" class="container" style="display:none;">
+    <h2>Crea il tuo PIN</h2>
+    <p>Per la sicurezza della tua Card, imposta un PIN di 4 cifre.</p>
+    
+    <label style="display: block; margin-top: 15px;">Crea PIN</label>
+    <div class="pin-input-container" id="newPinContainer">
+        <input class="pin-input" type="number" id="newPin1" maxlength="1" oninput="moveToNextPin(this, 'newPin2')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="newPin2" maxlength="1" oninput="moveToNextPin(this, 'newPin3')" onkeydown="moveToPrevPin(event, 'newPin1')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="newPin3" maxlength="1" oninput="moveToNextPin(this, 'newPin4')" onkeydown="moveToPrevPin(event, 'newPin2')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="newPin4" maxlength="1" oninput="moveToNextPin(this, null)" onkeydown="moveToPrevPin(event, 'newPin3')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+    </div>
+
+    <button class="btn" onclick="registerCardWithPin()">Continua con la Conferma</button>
+    <button id="updatePinBtn" class="btn" style="display: none;" onclick="updatePinInSettings()">Continua con la Conferma</button>
+</div>
+
+<div id="pinConfirmFrame" class="container" style="display:none;">
+    <h2>Conferma PIN</h2>
+    <p>Reinserisci il PIN di 4 cifre per la conferma.</p>
+    
+    <label style="display: block; margin-top: 15px;">Conferma PIN</label>
+    <div class="pin-input-container" id="confirmRegPinContainer">
+        <input class="pin-input" type="number" id="confirmRegPin1" maxlength="1" oninput="moveToNextPin(this, 'confirmRegPin2')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="confirmRegPin2" maxlength="1" oninput="moveToNextPin(this, 'confirmRegPin3')" onkeydown="moveToPrevPin(event, 'confirmRegPin1')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="confirmRegPin3" maxlength="1" oninput="moveToNextPin(this, 'confirmRegPin4')" onkeydown="moveToPrevPin(event, 'confirmRegPin2')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+        <input class="pin-input" type="number" id="confirmRegPin4" maxlength="1" oninput="registerCardWithPinConfirmed(this)" onkeydown="moveToPrevPin(event, 'confirmRegPin3')" min="0" max="9" pattern="[0-9]*" inputmode="numeric">
+    </div>
+    <p id="pinConfirmError" style="color: #ff4c4c; font-weight: bold; margin-top: 10px; display: none; text-align: center;"></p>
+    
+    <button id="regPinConfirmBtn" class="btn" onclick="registerCardWithPinConfirmed(null)">Completa Registrazione</button>
+    <button id="updatePinConfirmBtn" class="btn" style="display: none;" onclick="updatePinInSettingsConfirmed()">Salva Nuovo PIN</button>
+    <button class="btn" style="background: #555; margin-top: 10px;" onclick="animateFrame(createPinFrame, null)">Torna al PIN Iniziale</button>
+</div>
+
+
+<div id="formPage" class="container" style="display:none;">
+  <h2>Roblox Card Creator</h2>
+  <input id="userId" type="number" placeholder="ID Roblox">
+  <a href="https://www.rolimons.com/players" target="_blank" class="rolimons-btn">
+    ID su Rolimon's
+    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Rolimon%27s_Logo.png" alt="Rolimon's Logo">
+  </a>
+  <input id="age" type="number" placeholder="Et&agrave;">
+  <textarea id="hobby" placeholder="Cosa ti piace fare?"></textarea>
+  <button class="btn" onclick="createCard()">Registrati e Crea la tua Card</button>
+  <button class="btn" style="background: #555; margin-top: 10px;" onclick="animateFrame(loginFrame, homeBtn)">Hai gi&agrave; una Card? Login</button>
+</div>
+
+<div id="cardPage" class="card-page">
+  <div class="card-front card-image-visible" id="cardFront">
+    
+    <button class="qr-toggle-btn" id="qrToggleBtn" onclick="toggleQR()">
+      <img id="qrIcon" src="https://img.icons8.com/material-outlined/48/FFFFFF/qr-code.png" alt="Toggle QR">
+    </button>
+    <div class="avatar-container" id="avatarContainer">
+        <img id="avatarImg" src="https://via.placeholder.com/150" alt="Avatar">
+        <img id="qrCode" src="" alt="QR Code">
+    </div>
+    
+    <h2 id="cardName">
+        <div id="nameDecoration"></div> 
+        <div id="snowParticlesContainer"></div>
+    </h2>
+    
+    <p id="cardAge">Et&agrave;: <span id="ageText"></span></p> <p><b>Interessi:</b></p>
+    <p id="cardHobby"></p>
+    </div>
+</div>
+
+<div id="friendsFrame" class="container" style="display:none;">
+  <div class="top-bar">
+    <span>Amici</span>
+    <button id="uploadQRBtn" class="bar-btn">
+      <img src="https://img.icons8.com/material-outlined/48/FFFFFF/qr-code.png" alt="QR Code">
+    </button>
+    <input type="file" id="qrFileInput" accept="image/*" style="display:none">
+  </div>
+  <div id="friendsList"></div>
+</div>
+
+
+<div id="settingsFrame" class="container" style="display:none;">
+    <h2>Impostazioni Card</h2>
+    
+    <label for="settingsHobby" style="font-weight: bold; display: block; margin-bottom: 5px;">Modifica i tuoi Interessi:</label>
+    <textarea id="settingsHobby" placeholder="Cosa ti piace fare?"></textarea>
+
+    <label for="nameStyle" style="font-weight: bold; display: block; margin-top: 15px; margin-bottom: 5px;">Seleziona Stile Nome:</label>
+    <select id="nameStyle">
+        <option value="default">Default (Bianco)</option>
+        <option value="style-ice">Ghiaccio (Con Fiocco di Neve)</option>
+    </select>
+    
+    <button class="btn" onclick="saveSettings()">Salva Modifiche e Aggiorna Card</button>
+    
+    <hr style="border-color: rgba(255,255,255,0.2); margin: 20px 0;">
+    
+    <label for="changePinBtn" style="font-weight: bold; display: block; margin-bottom: 5px;">Sicurezza:</label>
+    <button id="changePinBtn" class="btn" onclick="openPinChangeFrame()">Cambia PIN</button>
+    
+    <hr style="border-color: rgba(255,255,255,0.2); margin: 20px 0;">
+    
+    <label for="removeFriendBtn" style="font-weight: bold; display: block; margin-bottom: 5px;">Gestione Amici:</label>
+    <button id="removeFriendBtn" class="btn" onclick="openRemoveFriendFrame()">Rimuovi Amico</button>
+    
+    <hr style="border-color: rgba(255,255,255,0.2); margin: 20px 0;">
+
+    <label for="logoutCardBtn" style="font-weight: bold; display: block; margin-bottom: 5px; color: #0074ff;">Controllo Sessione:</label>
+    <button id="logoutCardBtn" class="delete-btn" style="background: #0074ff; margin-top: 5px;" onclick="logoutCard()">Log Out</button>
+
+    <hr style="border-color: rgba(255,255,255,0.2); margin: 20px 0;">
+
+    <label for="deleteCard" style="font-weight: bold; display: block; margin-bottom: 5px; color: #ff4c4c;">Zona Pericolosa:</label>
+    <button id="deleteCard" class="delete-btn" onclick="resetCard()">Elimina Completamente la Card</button>
+</div>
+
+<div id="removeFriendFrame" class="container" style="display:none;">
+    <h2>Rimuovi Amico</h2>
+    <p>Seleziona l'amico che desideri eliminare dalla tua lista.</p>
+    <div id="removeFriendList"></div>
+    <button class="btn" style="margin-top: 20px;" onclick="animateFrame(settingsFrame, settingsBtn)">Torna a Impostazioni</button>
+</div>
+
+
+<div id="updatesFrame" class="container" style="display:none; max-height: 400px; overflow-y: auto;">
+  <h2>Novit&agrave; e Aggiornamenti</h2>
+  
+  <div class="patch-note">
+    <h3>Patch 8.5: Modali Custom ðŸŽ¨</h3>
+    <ul>
+      <li>**Stile Coerente:** Tutti gli avvisi (`alert`) e le conferme (`confirm`) del browser sono stati sostituiti da popup modali personalizzati in linea con lo stile del sito.</li>
+    </ul>
+  </div>
+
+  <div class="patch-note">
+    <h3>Patch 8.0: Flusso PIN Migliorato (Multi-Frame) ðŸš€</h3>
+    <ul>
+      <li>**Interfaccia Separata:** Login, Registrazione e Aggiornamento PIN ora utilizzano frame separati per l'inserimento/conferma del PIN.</li>
+      <li>**Autoverifica:** Il PIN viene automaticamente verificato non appena viene inserita la quarta cifra, rendendo l'accesso più rapido.</li>
+      <li>**Usabilit&agrave;:** Interfaccia PIN a 4 box compattata per una migliore estetica.</li>
+    </ul>
+  </div>
+
+  <div class="patch-note">
+    <h3>Patch 7.0: Interfaccia PIN Avanzata! ðŸ‘Œ</h3>
+    <ul>
+      <li>**Nuovo PIN:** La schermata Login, Creazione PIN e Modifica PIN ora utilizzano una moderna interfaccia con **4 box separati** per l'inserimento del codice.</li>
+      <li>**Usabilit&agrave;:** Aggiunta la funzione che sposta automaticamente il cursore al box successivo e la gestione della `Backspace` per tornare indietro.</li>
+    </ul>
+  </div>
+
+  <div class="patch-note">
+    <h3>Patch 6.0: Login e Sicurezza PIN ðŸ”’</h3>
+    <ul>
+      <li>**Login PIN:** Aggiunta sezione Login con verifica del PIN (salvato in colonna H di Sheety).</li>
+      <li>**Registrazione PIN:** I nuovi utenti devono impostare un PIN di 4 cifre dopo la registrazione.</li>
+      <li>**Controllo ID:** Blocco della registrazione se l'ID Roblox &egrave; gi&agrave; esistente sul server.</li>
+      <li>**Cambia PIN:** Aggiunto pulsante nelle Impostazioni per modificare il PIN.</li>
+    </ul>
+  </div>
+
+</div>
+<div class="bottom-bar" id="bottomBar">
+  <button id="updatesBtn" class="bar-btn">
+    <img src="https://img.icons8.com/material-outlined/48/FFFFFF/update-left-rotation.png" alt="Novit&agrave;">
+  </button>
+  <button id="homeBtn" class="bar-btn">
+    <img src="https://img.icons8.com/m_rounded/200/FFFFFF/home.png" alt="Home">
+  </button>
+  <button id="friendsBtn" class="bar-btn">
+    <img src="https://www.nicepng.com/png/full/332-3327400_gillespie-fuels-propane-friend-icon-png-white.png" alt="Amici">
+  </button>
+  <button id="settingsBtn" class="bar-btn">
+    <img src="https://img.icons8.com/material-outlined/48/FFFFFF/settings.png" alt="Impostazioni">
+  </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js"></script>
+<script>
+// Icone per QR Toggle 
+const QR_ICON_URL = "https://img.icons8.com/material-outlined/48/FFFFFF/qr-code.png";
+
+// VALORI DI DEFAULT
+const DEFAULT_NAME_COLOR = '#FFFFFF';
+const DEFAULT_HOBBY_COLOR = '#FFFFFF';
+const DEFAULT_NAME_STYLE = 'default';
+// Nuovo ID per la CARD IN MODIFICA/CREAZIONE (per il passaggio tra frame)
+let currentUserIdForRegistration = null;
+
+
+// Mappatura delle URL per le decorazioni (Fiocco di Neve per il Ghiaccio)
+const DECORATION_MAP = {
+    'snowflake': 'https://purepng.com/public/uploads/large/purepng.com-snowflakessnowflakesicecrystalssnow-1411527100035s7hjo.png', 
+};
+const MAX_SNOW_PARTICLES = 20; 
+const SNOW_PARTICLE_IMG = DECORATION_MAP.snowflake;
+
+
+// --- ⭐ NUOVE COSTANTI E LOGICA SHEETY (EX GAS) ⭐ ---
+const SHEET_URL = 'https://api.sheety.co/f956e6ca1923b33b6aac6b7bc3ee7381/hojaDeCálculoSinTítulo/hoja1'; 
+const SHEET_NAME = 'hoja1'; 
+// Chiave per salvare l'ID di riga nel localStorage (per la successiva modifica)
+const ROW_ID_KEY = 'robloxCardRowIdSheety'; 
+// Chiave per il salvataggio locale della Card (Cache/Fallback)
+const LOCAL_CARD_KEY = 'robloxCardLocal';
+// Chiave per il salvataggio locale degli Amici (Cache/Fallback)
+const LOCAL_FRIENDS_KEY = 'robloxFriendsLocal';
+// ---------------------------------------------
+
+
+// Oggetto per tenere traccia degli amici con fiocchi animati per poterli fermare
+let activeFriendSnowAnimations = {};
+let isCreatingCard = false; // NUOVO: Flag per il Cooldown
+
+// NUOVE CONSTANTI PER LA GESTIONE FRAME PIN SEPARATI
+const pinCheckFrame = document.getElementById('pinCheckFrame'); 
+const pinConfirmFrame = document.getElementById('pinConfirmFrame');
+let temporaryPin = null; // Per memorizzare il primo PIN durante la registrazione/cambio
+let currentUserIdForLogin = null; // Per memorizzare l'ID durante il passaggio al check PIN
+
+
+// --- ⭐ GESTIONE MODALI CUSTOM (Alert, Confirm) ⭐ ---
+
+const modalOverlay = document.getElementById('customModalOverlay');
+const modalContent = document.getElementById('customModalContent');
+const modalTitle = document.getElementById('modalTitle');
+const modalMessage = document.getElementById('modalMessage');
+const modalInput = document.getElementById('modalInput');
+const modalButtons = document.getElementById('modalButtons');
+
+/**
+ * Mostra la modale personalizzata per alert, confirm o prompt.
+ * @param {string} title - Titolo della modale.
+ * @param {string} message - Messaggio da visualizzare.
+ * @param {string} type - 'alert' | 'confirm' | 'prompt'.
+ * @param {string} confirmText - Testo del pulsante di conferma.
+ * @param {string} cancelText - Testo del pulsante di annullamento.
+ * @returns {Promise<string|boolean>} Risultato dell'interazione.
+ */
+function showCustomModal(title, message, type = 'alert', confirmText = 'OK', cancelText = 'Annulla') {
+    return new Promise((resolve) => {
+        // Pulisci l'interfaccia
+        modalButtons.innerHTML = '';
+        modalInput.value = '';
+        modalInput.style.display = 'none';
+
+        // Imposta titolo e messaggio
+        modalTitle.innerText = title;
+        modalMessage.innerText = message;
+        
+        // Funzione per nascondere la modale
+        const hideModal = () => {
+            modalContent.style.transform = 'scale(0.8)';
+            modalContent.style.opacity = '0';
+            modalOverlay.style.opacity = '0';
+            setTimeout(() => {
+                modalOverlay.style.display = 'none';
+            }, 300);
+        };
+
+        // Pulsante di Conferma (per tutti i tipi)
+        const confirmBtn = document.createElement('button');
+        confirmBtn.classList.add('btn', 'modal-confirm-btn');
+        confirmBtn.innerText = confirmText;
+        confirmBtn.onclick = () => {
+            hideModal();
+            if (type === 'prompt') {
+                resolve(modalInput.value); // Restituisce il testo inserito
+            } else {
+                resolve(true); // Restituisce true per alert/confirm
+            }
+        };
+
+        if (type === 'alert') {
+            // Solo il pulsante OK, centrato
+            confirmBtn.classList.add('single-btn');
+            modalButtons.style.justifyContent = 'center';
+            modalButtons.appendChild(confirmBtn);
+
+        } else if (type === 'confirm' || type === 'prompt') {
+            // Pulsante Annulla/Cancella
+            const cancelBtn = document.createElement('button');
+            cancelBtn.classList.add('btn', 'cancel-btn');
+            cancelBtn.innerText = cancelText;
+            cancelBtn.onclick = () => {
+                hideModal();
+                if (type === 'prompt') {
+                    resolve(null); // Restituisce null per prompt annullato
+                } else {
+                    resolve(false); // Restituisce false per confirm annullato
+                }
+            };
+            
+            // Imposta l'input se è un prompt
+            if (type === 'prompt') {
+                modalInput.style.display = 'block';
+                modalInput.focus();
+            }
+
+            modalButtons.style.justifyContent = 'space-between';
+            modalButtons.appendChild(cancelBtn);
+            modalButtons.appendChild(confirmBtn);
+        }
+
+        // Mostra la modale con animazione
+        modalOverlay.style.display = 'flex';
+        setTimeout(() => {
+            modalOverlay.style.opacity = '1';
+            modalContent.style.transform = 'scale(1)';
+            modalContent.style.opacity = '1';
+        }, 50);
+    });
+}
+
+// Funzioni wrapper per sostituire alert e confirm (uso asincrono)
+async function customAlert(message, title = 'Attenzione!') {
+    await showCustomModal(title, message, 'alert');
+}
+
+async function customConfirm(message, title = 'Conferma Azione', confirmText = 'Conferma', cancelText = 'Annulla') {
+    return await showCustomModal(title, message, 'confirm', confirmText, cancelText);
+}
+
+// --- ⭐ FINE GESTIONE MODALI CUSTOM ⭐ ---
+
+
+// ----------------------------------------------------
+// GESTIONE SERVER (Sheety API) - ADATTATO
+// ----------------------------------------------------
+
+/**
+ * Cerca e carica la Card e gli Amici dal server Sheety, poi salva localmente.
+ * @param {string} userId - L'ID Roblox da cercare.
+ * @returns {object|null} La card caricata, o null se non trovata.
+ */
+async function loadCardFromServer(userId) {
+    try {
+        // Sheety non supporta il filtraggio diretto, quindi dobbiamo scaricare tutto e filtrare.
+        const response = await fetch(SHEET_URL);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        const rows = data[SHEET_NAME] || []; // Esempio: data.hoja1
+        
+        // Cerca la riga corrispondente all'userId
+        const row = rows.find(r => r.userId && r.userId.toString() === userId.toString());
+
+        if (row) {
+            // Salva l'ID di riga e i dati nel localStorage
+            localStorage.setItem(ROW_ID_KEY, row.id); // <--- USA row.id (ID riga di Sheety)
+            
+            // Mappatura dei dati dalla riga di Sheety al formato locale
+            const cardData = {
+                userId: row.userId.toString(), 
+                age: row.age,
+                hobby: row.hobby,
+                nameStyle: row.nameStyle || DEFAULT_NAME_STYLE,
+                lastUpdated: row.lastUpdated || new Date(0).toISOString(),
+                pin: row.pin, // NUOVO: Salva il PIN (lo useremo solo al login, non lo mostreremo)
+                nameColor: DEFAULT_NAME_COLOR, 
+                hobbyColor: DEFAULT_HOBBY_COLOR 
+            };
+            localStorage.setItem(LOCAL_CARD_KEY, JSON.stringify(cardData));
+
+            // Salva la lista amici localmente
+            if (row.friendsData) {
+                localStorage.setItem(LOCAL_FRIENDS_KEY, row.friendsData);
+            } else {
+                localStorage.removeItem(LOCAL_FRIENDS_KEY);
+            }
+
+            console.log("Card e Amici caricati dal server (Sheety).");
+            return cardData;
+        } else {
+            localStorage.removeItem(ROW_ID_KEY);
+            return null; // Card non trovata sul server
+        }
+    } catch (error) {
+        console.error("Errore nel caricamento dal server (Sheety). Verrà usato il salvataggio locale:", error);
+        return null;
+    }
+}
+
+/**
+ * Salva i dati della Card e della lista amici sul server Sheety (POST/PUT).
+ * @param {object} cardData - Dati della card (userId, age, hobby, nameStyle).
+ * @param {string} friendsDataString - Stringa JSON della lista amici.
+ * @param {string} lastUpdated - Timestamp dell'ultima modifica.
+ * @param {string} pin - Il PIN (nuovo campo).
+ */
+async function saveCardToServer(cardData, friendsDataString, lastUpdated, pin = null) {
+    let rowId = localStorage.getItem(ROW_ID_KEY);
+    
+    // prepariamo l'oggetto dati per il server nel formato Sheety
+    const sheetRow = {
+        userId: cardData.userId.toString(), 
+        age: parseInt(cardData.age),
+        hobby: cardData.hobby,
+        nameStyle: cardData.nameStyle,
+        friendsData: friendsDataString, 
+        lastUpdated: lastUpdated,
+        // NUOVO: Aggiungiamo il PIN al payload (solo se fornito/necessario)
+        pin: pin || cardData.pin || '' 
+    };
+
+    const body = {};
+    body[SHEET_NAME] = sheetRow; // { "hoja1": { userId: ..., etc } }
+
+    let method = 'POST';
+    let url = SHEET_URL;
+
+    if (rowId) {
+        // Se esiste un rowId, usiamo PUT sull'URL della riga
+        method = 'PUT'; 
+        url = `${SHEET_URL}/${rowId}`; 
+    }
+    
+    try {
+        const response = await fetch(url, {
+            method: method, 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP error! status: ${response.status}. Dettagli: ${errorText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Salva l'ID di riga appena creato/aggiornato per futuri aggiornamenti
+        // Sheety restituisce l'oggetto riga con l'ID nell'oggetto principale (data.hoja1.id)
+        const updatedRow = data[SHEET_NAME]; 
+        if (updatedRow && updatedRow.id) {
+            localStorage.setItem(ROW_ID_KEY, updatedRow.id);
+        }
+        
+        console.log(`Card salvata sul server (Sheety)`);
+    } catch (error) {
+        console.error("Errore nel salvataggio sul server (Sheety):", error);
+        throw error; // Propaga l'errore per gestirlo nel blocco chiamante
+    }
+}
+
+/**
+ * Elimina la riga della card dal server Sheety.
+ */
+async function deleteCardFromServer() {
+    let rowId = localStorage.getItem(ROW_ID_KEY);
+    if (!rowId) {
+        console.log("Nessun Row ID salvato. Non è necessario eliminare dal server.");
+        return;
+    }
+    
+    // Invia la richiesta DELETE all'URL della riga specifica
+    const url = `${SHEET_URL}/${rowId}`; 
+    
+    try {
+        const response = await fetch(url, {
+            method: 'DELETE', 
+        });
+        
+        // Verifichiamo la risposta 204 No Content
+        if (response.status === 204 || response.ok) { // Aggiunto response.ok come fallback
+            console.log(`Card con Row ID ${rowId} eliminata con successo dal server (Sheety).`);
+        } else {
+            const errorText = await response.text();
+            console.warn(`Tentativo di eliminazione fallito (Stato: ${response.status}). Dettagli: ${errorText}`);
+        }
+    } catch (error) {
+        console.error("Errore durante l'eliminazione della Card dal server (Sheety):", error);
+    }
+}
+
+/**
+ * Cerca un utente sul server solo per ID Roblox, restituendo la riga completa o null.
+ * @param {string} userId - L'ID Roblox da cercare.
+ * @returns {object|null} La riga di Sheety trovata, o null.
+ */
+async function findUserRowByUserId(userId) {
+     try {
+        const response = await fetch(SHEET_URL);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        const rows = data[SHEET_NAME] || [];
+        
+        // Cerca la riga corrispondente all'userId
+        const row = rows.find(r => r.userId && r.userId.toString() === userId.toString());
+        return row;
+    } catch (error) {
+        console.error("Errore durante la ricerca utente:", error);
+        return null;
+    }
+}
+
+
+// ----------------------------------------------------
+// FUNZIONI DI GESTIONE DATI (Ibrido: Server + Locale)
+// ----------------------------------------------------
+
+/** Salva i dati della card, aggiorna localmente e sincronizza con il server. */
+function saveCardData(userId, age, hobby, nameColor = DEFAULT_NAME_COLOR, hobbyColor = DEFAULT_HOBBY_COLOR, nameStyle = DEFAULT_NAME_STYLE, pin = null) {
+    // NUOVO: Genera un timestamp (es. 2025-11-27T18:00:00.000Z)
+    const lastUpdated = new Date().toISOString(); 
+    
+    // Recupera i dati esistenti per mantenere il PIN se non fornito
+    const existingCard = getCardData();
+    const finalPin = pin || (existingCard && existingCard.userId === userId.toString() ? existingCard.pin : null);
+    
+    const cardData = { userId: userId.toString(), age, hobby, nameColor, hobbyColor, nameStyle, lastUpdated, pin: finalPin };
+    
+    // 1. Salva localmente (cache/fallback)
+    localStorage.setItem(LOCAL_CARD_KEY, JSON.stringify(cardData));
+    
+    // 2. Salva sul server in background
+    const friendsDataString = localStorage.getItem(LOCAL_FRIENDS_KEY) || "[]";
+    // Passiamo il PIN al server
+    saveCardToServer(cardData, friendsDataString, lastUpdated, finalPin); 
+}
+
+/** Ottiene i dati della card dalla cache locale. */
+function getCardData() {
+    const data = localStorage.getItem(LOCAL_CARD_KEY);
+    const card = data ? JSON.parse(data) : null;
+    
+    if (card) {
+      if (!card.nameColor) card.nameColor = DEFAULT_NAME_COLOR;
+      if (!card.hobbyColor) card.hobbyColor = DEFAULT_HOBBY_COLOR;
+      if (!card.nameStyle) card.nameStyle = DEFAULT_NAME_STYLE;
+      if (!card.lastUpdated) card.lastUpdated = new Date(0).toISOString();
+      if (!card.pin) card.pin = null; // Aggiungi PIN di fallback
+      // Pulizia dei vecchi campi non più usati se presenti
+      delete card.frame; 
+      delete card.bgDecoration; 
+      return card;
+    }
+    return null; 
+}
+
+/** Salva la lista amici, aggiorna localmente e sincronizza con il server. */
+function saveFriends(friends) { 
+    const friendsDataString = JSON.stringify(friends);
+    // 1. Salva localmente (cache/fallback)
+    localStorage.setItem(LOCAL_FRIENDS_KEY, friendsDataString); 
+    
+    // 2. Salva sul server in background (solo se la card esiste)
+    const cardData = getCardData();
+    if (cardData) {
+        // Usa i dati aggiornati e il timestamp corrente della card
+        saveCardToServer(cardData, friendsDataString, cardData.lastUpdated, cardData.pin);
+    }
+}
+
+/** Ottiene la lista amici dalla cache locale. */
+function getFriends() { 
+    const d = localStorage.getItem(LOCAL_FRIENDS_KEY); 
+    return d ? JSON.parse(d) : []; 
+}
+
+/** Resetta i dati locali e server. */
+async function resetCard() { // RESETA LA CARD (MODIFICATO PER CANCELLAZIONE SERVER)
+  if (!(await customConfirm("Sei sicuro di voler eliminare la tua Card e tutta la lista amici? Questa azione è irreversibile!", "Conferma Eliminazione", "Sì, Elimina", "Annulla"))) {
+    return;
+  }
+  
+  // 1. Tenta di eliminare la card dal server Sheety
+  await deleteCardFromServer(); // <--- CHIAMATA NUOVA
+
+  // 2. Rimuovi tutti i dati locali e l'ID di riga Sheety
+  localStorage.removeItem(LOCAL_CARD_KEY);
+  localStorage.removeItem(LOCAL_FRIENDS_KEY);
+  localStorage.removeItem(ROW_ID_KEY); // Questo è il punto chiave per disconnettere dal server
+  
+  // 3. Reset dell'interfaccia (mantenuto come era)
+  document.getElementById("friendsList").innerHTML = '';
+  document.getElementById("cardPage").style.display = "none";
+  document.getElementById("formPage").style.display = "none"; // Reset completo
+  document.getElementById("loginFrame").style.display = "block"; // Torna al login
+  const bottomBar = document.getElementById('bottomBar');
+  bottomBar.classList.remove('show');
+  
+  const cardFront = document.getElementById("cardFront");
+  cardFront.classList.remove("card-qr-visible");
+  cardFront.classList.add("card-image-visible");
+  document.getElementById('qrIcon').src = QR_ICON_URL;
+  document.querySelectorAll('.bar-btn').forEach(b => b.classList.remove('active'));
+  
+  stopSnowParticles(document.getElementById('cardName'), false);
+  stopAllFriendSnowAnimations();
+  
+  document.getElementById("settingsFrame").style.display = "none";
+  document.getElementById("removeFriendFrame").style.display = "none";
+  animateFrame(document.getElementById("loginFrame"), null); // Mostra il login
+  
+  customAlert("Card eliminata. Dovrai registrarti di nuovo per sincronizzare con il server.", "Successo!");
+}
+
+// ⭐ NUOVA FUNZIONE: Esegue il Log Out (Disconnessione dalla sessione) ⭐
+async function logoutCard() {
+    if (!(await customConfirm("Sei sicuro di voler uscire? Dovrai reinserire il PIN al prossimo accesso.", "Conferma Log Out", "Sì, Esci", "Annulla"))) {
+        return;
+    }
+    
+    // 1. Rimuovi la Card (PIN) dalla memoria LOCALE (mantieni Amici/ID per il prossimo login rapido)
+    const cardData = getCardData();
+    if(cardData) {
+        // Manteniamo i dati, ma resettiamo il PIN
+        cardData.pin = null;
+        localStorage.setItem(LOCAL_CARD_KEY, JSON.stringify(cardData));
+    }
+    
+    // 2. Nascondi gli elementi della card e della barra
+    document.getElementById("cardPage").classList.remove('show');
+    document.getElementById("bottomBar").classList.remove('show');
+    
+    // 3. Pulisci l'interfaccia
+    document.querySelectorAll('.bar-btn').forEach(b => b.classList.remove('active'));
+    
+    // 4. Mostra la schermata di Login
+    document.getElementById("loginUserId").value = cardData ? cardData.userId : ''; // Pre-compila l'ID
+    
+    // Pulisci tutti i frame PIN
+    clearPinInputs("checkPin"); 
+    clearPinInputs("newPin");
+    clearPinInputs("confirmRegPin");
+    
+    // Assicurati che il frame iniziale sia il Login
+    animateFrame(loginFrame, null);
+    
+    customAlert("Disconnessione effettuata. Rientra con il tuo PIN.", "Log Out Riuscito");
+}
+
+// ----------------------------------------------------
+// LOGICA DI VISTA PIN (AGGIUNTA)
+// ----------------------------------------------------
+
+/**
+ * Funzione di utilità per combinare i 4 box in un unico PIN di 4 cifre.
+ * @param {string} prefix - Il prefisso ID dei campi (es. 'loginPin', 'newPin', 'confirmRegPin').
+ * @returns {string|null} Il PIN a 4 cifre o null se incompleto/non numerico.
+ */
+function getPinFromInputs(prefix) {
+    const pin1 = document.getElementById(prefix + '1').value;
+    const pin2 = document.getElementById(prefix + '2').value;
+    const pin3 = document.getElementById(prefix + '3').value;
+    const pin4 = document.getElementById(prefix + '4').value;
+    
+    const pin = pin1 + pin2 + pin3 + pin4;
+    
+    // Verifica che siano esattamente 4 cifre e che siano tutti numeri
+    if (pin.length !== 4 || isNaN(parseInt(pin))) {
+        return null;
+    }
+    return pin;
+}
+
+/**
+ * Funzione di utilità per pulire tutti i campi PIN di una sezione.
+ * @param {string} prefix - Il prefisso ID dei campi.
+ */
+function clearPinInputs(prefix) {
+    // Esegui la pulizia solo se l'elemento esiste
+    if (document.getElementById(prefix + '1')) document.getElementById(prefix + '1').value = '';
+    if (document.getElementById(prefix + '2')) document.getElementById(prefix + '2').value = '';
+    if (document.getElementById(prefix + '3')) document.getElementById(prefix + '3').value = '';
+    if (document.getElementById(prefix + '4')) document.getElementById(prefix + '4').value = '';
+}
+
+/** Sposta il focus al prossimo campo PIN dopo l'inserimento. */
+function moveToNextPin(currentInput, nextInputId) {
+    // Rimuovi caratteri non numerici e limita a 1 cifra
+    let value = currentInput.value.replace(/[^0-9]/g, '');
+    if (value.length > 1) {
+        value = value.slice(0, 1);
+    }
+    currentInput.value = value;
+
+    if (value.length === 1 && nextInputId) {
+        document.getElementById(nextInputId).focus();
+    }
+}
+
+/** Sposta il focus al campo PIN precedente alla pressione di Backspace. */
+function moveToPrevPin(event, prevInputId) {
+    // Se la Backspace è premuta e il campo corrente è vuoto, sposta il focus indietro
+    if (event.key === 'Backspace' && event.target.value === '' && prevInputId) {
+        document.getElementById(prevInputId).focus();
+    }
+}
+
+// ----------------------------------------------------
+// LOGICA DI REGISTRAZIONE / LOGIN (AGGIORNATA PER 4 BOX PIN E MULTI-FRAME)
+// ----------------------------------------------------
+
+// Dati temporanei della Card per la registrazione
+let tempCardData = {};
+
+
+/** Gestisce la creazione della card, cercando prima sul server. */
+async function createCard() { 
+    if (isCreatingCard) {
+        customAlert("Attendi 50 secondi prima di riprovare a creare la Card!");
+        return;
+    }
+
+    let userId = document.getElementById("userId").value.trim();
+    let age = document.getElementById("age").value.trim();
+    let hobby = document.getElementById("hobby").value.trim();
+    if (!userId || !age || !hobby) { customAlert("Compila tutti i campi!"); return; }
+
+    // 1. Imposta il Cooldown
+    isCreatingCard = true;
+    const createBtn = document.querySelector('#formPage .btn:first-of-type');
+    const originalText = createBtn.innerText;
+    let countdown = 50;
+    
+    // Funzione di aggiornamento del timer
+    const updateTimer = setInterval(() => {
+        countdown--;
+        createBtn.innerText = `Attendi... (${countdown}s)`;
+        createBtn.disabled = true;
+        if (countdown <= 0) {
+            clearInterval(updateTimer);
+            createBtn.innerText = originalText;
+            createBtn.disabled = false;
+            isCreatingCard = false;
+        }
+    }, 1000);
+    
+    const resetCooldown = (success = true) => {
+        clearInterval(updateTimer);
+        createBtn.innerText = originalText;
+        createBtn.disabled = false;
+        isCreatingCard = false;
+        if (success && countdown > 0) {
+            const backgroundTimer = setInterval(() => {
+                countdown--;
+                if (countdown <= 0) clearInterval(backgroundTimer);
+            }, 1000);
+        }
+    };
+
+
+    try {
+        // ** NOVITÀ: CONTROLLO ID ESISTENTE **
+        const existingRow = await findUserRowByUserId(userId);
+
+        if (existingRow) {
+            customAlert("ERRORE: Questo ID Roblox è già stato registrato! Effettua il Login.", "ID Già Esistente");
+            resetCooldown(false); 
+            animateFrame(loginFrame, homeBtn); // Reindirizza al login
+            return;
+        } 
+        
+        // 2. Se l'ID NON è stato trovato, salva temporaneamente i dati e chiedi il PIN
+        currentUserIdForRegistration = userId;
+        tempCardData = { userId, age, hobby, nameColor: DEFAULT_NAME_COLOR, hobbyColor: DEFAULT_HOBBY_COLOR, nameStyle: DEFAULT_NAME_STYLE };
+
+        // 3. Sposta al frame di creazione PIN
+        clearPinInputs("newPin");
+        document.getElementById('updatePinBtn').style.display = 'none'; // Nascondi pulsante di aggiornamento PIN
+        document.querySelector('#createPinFrame h2').innerText = "Crea il tuo PIN";
+        document.querySelector('#createPinFrame .btn:not(#updatePinBtn)').style.display = 'block'; // Mostra pulsante di registrazione
+        animateFrame(createPinFrame, null);
+        document.getElementById("newPin1").focus();
+
+        resetCooldown(true); // Successo (va alla creazione PIN)
+        
+    } catch (e) {
+        console.error("Errore durante la creazione della card:", e);
+        customAlert("Si è verificato un errore durante la registrazione della Card. Riprova.", "Errore Server");
+        resetCooldown(false); // Errore
+    }
+}
+
+
+/** Gestisce il primo passo della Creazione PIN (chiede il primo PIN). */
+async function registerCardWithPin() {
+    const pin = getPinFromInputs("newPin");
+    
+    if (!pin || pin.length !== 4) {
+        customAlert("Crea un PIN di 4 cifre.");
+        document.getElementById("newPin1").focus();
+        return;
+    }
+    
+    // 1. Salva il PIN temporaneamente
+    temporaryPin = pin;
+    
+    // 2. Sposta al frame di conferma PIN
+    document.getElementById('regPinConfirmBtn').style.display = 'block'; // Registrazione
+    document.getElementById('updatePinConfirmBtn').style.display = 'none'; // Nascondi aggiornamento
+    document.getElementById('pinConfirmError').style.display = 'none'; // Nascondi errore precedente
+    document.querySelector('#pinConfirmFrame h2').innerText = "Conferma PIN";
+    document.getElementById("pinConfirmError").style.display = 'none';
+    
+    clearPinInputs("confirmRegPin");
+    animateFrame(pinConfirmFrame, null);
+    document.getElementById("confirmRegPin1").focus();
+}
+
+/** Salva la Card con il PIN dopo la conferma (flusso Registrazione). */
+async function registerCardWithPinConfirmed(lastInput) {
+    const confirmPin = getPinFromInputs("confirmRegPin");
+    const errorMsg = document.getElementById("pinConfirmError");
+    errorMsg.style.display = 'none';
+
+    // Se l'autocompletamento ha attivato la verifica, aspetta che siano 4 cifre
+    if (lastInput && (!confirmPin || confirmPin.length !== 4)) return;
+
+    if (!confirmPin || confirmPin.length !== 4) {
+        errorMsg.innerText = "Conferma il PIN di 4 cifre.";
+        errorMsg.style.display = 'block';
+        document.getElementById("confirmRegPin1").focus();
+        return;
+    }
+    if (temporaryPin !== confirmPin) {
+        errorMsg.innerText = "Il PIN e la conferma non corrispondono.";
+        errorMsg.style.display = 'block';
+        clearPinInputs("confirmRegPin");
+        document.getElementById("confirmRegPin1").focus();
+        return;
+    }
+    
+    try {
+        // 1. Associa il PIN ai dati temporanei
+        const { userId, age, hobby, nameColor, hobbyColor, nameStyle } = tempCardData;
+        
+        // 2. Salva i dati della card (compreso il PIN) in locale e sul server
+        saveCardData(userId, age, hobby, nameColor, hobbyColor, nameStyle, confirmPin);
+
+        // 3. Mostra la card
+        const cardToUse = getCardData();
+        await showSavedCard(cardToUse);
+        document.getElementById('homeBtn').classList.add('active'); 
+        
+        // Pulisci i campi e i dati temporanei
+        clearPinInputs("newPin");
+        clearPinInputs("confirmRegPin");
+        temporaryPin = null;
+        currentUserIdForRegistration = null;
+        tempCardData = {};
+
+        customAlert("Registrazione completata e PIN salvato!", "Successo!");
+        
+    } catch (e) {
+        console.error("Errore durante il salvataggio del PIN:", e);
+        customAlert("Si è verificato un errore durante il salvataggio del PIN. Riprova.", "Errore Server");
+    }
+}
+
+
+/** Gestisce il Login con ID e passa al frame PIN. */
+async function loginWithId() {
+    const userId = document.getElementById("loginUserId").value.trim();
+    if (!userId) {
+        customAlert("Inserisci ID Roblox.");
+        return;
+    }
+    
+    // 1. Cerca l'utente e i suoi dati sul server
+    const row = await findUserRowByUserId(userId);
+    
+    if (!row) {
+        customAlert("ID Roblox non trovato. Registrati prima.");
+        return;
+    }
+    
+    // Se l'utente esiste, passa al frame di verifica PIN
+    currentUserIdForLogin = userId;
+    document.getElementById("pinCheckError").style.display = 'none'; // Nascondi errore precedente
+    clearPinInputs("checkPin"); // Pulisci i campi
+    animateFrame(pinCheckFrame, null);
+    document.getElementById("checkPin1").focus();
+}
+
+/** Gestisce la verifica del PIN (secondo passo del Login). */
+async function loginPinConfirm(lastInput) {
+    const pin = getPinFromInputs("checkPin");
+    const errorMsg = document.getElementById("pinCheckError");
+    errorMsg.style.display = 'none';
+
+    // Se l'autocompletamento ha attivato la verifica, aspetta che siano 4 cifre
+    if (lastInput && (!pin || pin.length !== 4)) return;
+    
+    if (!pin) {
+        errorMsg.innerText = "Inserisci il PIN di 4 cifre.";
+        errorMsg.style.display = 'block';
+        document.getElementById("checkPin1").focus();
+        return;
+    }
+
+    if (!currentUserIdForLogin) {
+        customAlert("Sessione scaduta. Ritorna al Login.");
+        animateFrame(loginFrame, homeBtn);
+        return;
+    }
+    
+    // 1. Ricarica i dati (la riga potrebbe essere cambiata dall'ID check)
+    const row = await findUserRowByUserId(currentUserIdForLogin);
+    
+    if (!row) {
+        errorMsg.innerText = "Errore ID. Torna al Login.";
+        errorMsg.style.display = 'block';
+        return;
+    }
+    
+    // 2. Verifica il PIN
+    if (row.pin && row.pin.toString() === pin.toString()) {
+        // PIN CORRETTO: Carica i dati (la funzione loadCardFromServer salva anche in locale)
+        const cardToUse = await loadCardFromServer(currentUserIdForLogin);
+        
+        if (cardToUse) {
+            await showSavedCard(cardToUse);
+            document.getElementById('homeBtn').classList.add('active');
+            syncAllFriends(); 
+            customAlert("Login effettuato con successo!", "Accesso Riuscito");
+            
+            // Pulisci i campi
+            document.getElementById("loginUserId").value = '';
+            clearPinInputs("checkPin");
+            currentUserIdForLogin = null;
+        } else {
+             customAlert("Errore nel caricamento della Card dopo il Login.");
+        }
+    } else {
+        // PIN ERRATO: Mostra messaggio e pulisci i campi
+        errorMsg.innerText = "PIN non valido. Riprova.";
+        errorMsg.style.display = 'block';
+        clearPinInputs("checkPin");
+        document.getElementById("checkPin1").focus(); 
+    }
+}
+
+
+// ----------------------------------------------------
+// LOGICA DI VISTA E INTERFACCIA (Mantenuta)
+// ----------------------------------------------------
+
+
+/**
+ * Funzione che crea la lista amici dalla memoria e la mostra.
+ * @param {boolean} activateSnow - NON USATO. I fiocchi sono disattivati per gli amici.
+ */
+function loadFriends(activateSnow = false) {
+    friendsList.innerHTML = '';
+    const friends = getFriends();
+    
+    // Fermiamo le animazioni precedenti per pulizia
+    stopAllFriendSnowAnimations();
+
+    // Passiamo sempre FALSE ad addFriendCard per non avviare i fiocchi
+    friends.forEach(f => addFriendCard(f, false)); 
+}
+
+
+// --- ðŸ”„ MODIFICATO: LOGICA DI CARICAMENTO INIZIALE (DOM) CON SYNC IN BACKGROUND ðŸ”„ ---
+window.addEventListener('DOMContentLoaded', async () => {
+    // 1. Prova a caricare la cache locale
+    let saved = getCardData();
+    
+    // 2. Se i dati NON esistono localmente, mostra il login/registrazione.
+    if (!saved || !saved.pin) { // Aggiunto controllo PIN per login automatico
+        animateFrame(loginFrame, homeBtn); // Mostra il login
+        return;
+    }
+    
+    // 3. Se i dati esistono localmente, tenta la sincronizzazione dal server
+    if (saved) {
+        // La card server contiene i dati più aggiornati (es. la lista amici)
+        const serverData = await loadCardFromServer(saved.userId);
+        
+        // Ricarica i dati locali dopo la sincronizzazione (potrebbero essere stati aggiornati dal server)
+        saved = getCardData(); 
+    }
+    
+    // 4. Mostra la card se i dati sono presenti (locale o dopo la sync) E il PIN è presente (sessione attiva)
+    if (saved && saved.pin) {
+        await showSavedCard(saved);
+        document.getElementById('homeBtn').classList.add('active'); 
+        
+        // *** NUOVA AGGIUNTA ***
+        // Avvia la sincronizzazione di tutti gli amici in background
+        // Non usiamo 'await' qui, così l'app non si blocca
+        syncAllFriends(); 
+    } else {
+        // Se i dati ci sono ma non c'è il PIN (es. dopo un Log Out), vai al Login
+        animateFrame(loginFrame, homeBtn);
+    }
+});
+
+
+/**
+ * Avvia l'animazione dei fiocchi di neve in un contenitore specifico.
+ * @param {HTMLElement} containerElement - L'elemento genitore (es. #cardName)
+ * @param {boolean} isFriend - Indica se è per un amico (true) o per la card principale (false)
+ */
+function startSnowParticles(containerElement, isFriend = false) {
+    if (isFriend) return; // Modifica: MAI avviare i fiocchi per gli amici
+
+    const containerId = 'snowParticlesContainer';
+    let container = containerElement.querySelector(`#${containerId}`);
+
+    if (!container) {
+        container = document.createElement('div');
+        container.id = containerId;
+        containerElement.appendChild(container);
+    }
+    
+    container.innerHTML = ''; // Pulisci i fiocchi precedenti
+
+    const maxParticles = MAX_SNOW_PARTICLES;
+    
+    // Configurazione specifica
+    const MIN_START_PERCENT = 25; 
+    const MAX_START_PERCENT = 75; 
+    const RANGE = MAX_START_PERCENT - MIN_START_PERCENT; 
+    
+    const minDuration = 3; 
+    const maxDuration = 6; 
+    
+    // Genera tutti i fiocchi
+    for (let i = 0; i < maxParticles; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('snow-particle');
+        
+        const startX = Math.random() * RANGE + MIN_START_PERCENT; 
+        const duration = Math.random() * (maxDuration - minDuration) + minDuration;
+        const delay = Math.random() * duration;
+        const size = Math.random() * 5 + 10; 
+        
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${startX}%`;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `-${delay}s`; 
+
+        container.appendChild(particle);
+    }
+
+    if (isFriend) {
+        activeFriendSnowAnimations[containerElement.dataset.userId] = true;
+    }
+}
+
+
+/**
+ * Ferma l'animazione dei fiocchi di neve in un contenitore specifico.
+ * @param {HTMLElement} containerElement - L'elemento genitore (es. #cardName o friend .name)
+ * @param {boolean} isFriend - Indica se è per un amico
+ */
+function stopSnowParticles(containerElement, isFriend = false) {
+    // Per la card principale, il container ha ID fisso
+    const containerId = isFriend ? `friend-snow-${containerElement.dataset.userId}` : 'snowParticlesContainer';
+    const container = containerElement.querySelector(`#${containerId}`);
+    if (container) {
+        container.innerHTML = '';
+    }
+    if (isFriend) {
+        delete activeFriendSnowAnimations[containerElement.dataset.userId];
+    }
+}
+
+/**
+ * Ferma tutti i fiocchi animati nella lista amici.
+ */
+function stopAllFriendSnowAnimations() {
+    activeFriendSnowAnimations = {}; 
+}
+
+
+// ROBLOX API
+async function getUsernameFromId(userId) {
+  try {
+    // Uso di un proxy per evitare problemi CORS
+    const apiUrl = `https://users.roblox.com/v1/users/${userId}`;
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`;
+    const resp = await fetch(proxyUrl);
+    const data = await resp.json();
+    const robloxData = JSON.parse(data.contents);
+    return robloxData.name;
+  } catch (e) {
+    console.warn("Errore recuperando nome:", e);
+    return null;
+  }
+}
+
+async function showSavedCard(cardData) {
+  const username = await getUsernameFromId(cardData.userId);
+  
+  // Applica il colore del nome (forza default)
+  document.getElementById("cardName").style.color = DEFAULT_NAME_COLOR;
+  // Applica il colore dell'hobby (forza default)
+  document.getElementById("cardHobby").style.color = DEFAULT_HOBBY_COLOR;
+
+  // Aggiorna i dati della Card
+  const nameElement = document.getElementById("cardName");
+  const decorationElement = document.getElementById('nameDecoration'); // Ottieni il fiocco di decorazione
+  
+  // CORREZIONE: Aggiorna il nome come nodo di testo senza sovrascrivere i div interni
+  const usernameText = username || "Nome Non Disponibile";
+  
+  // 1. Rimuovi il nodo di testo precedente (se esiste)
+  while (nameElement.firstChild && nameElement.firstChild.nodeType === 3) {
+      nameElement.removeChild(nameElement.firstChild);
+  }
+
+  // 2. Crea e inserisci il nuovo nodo di testo all'inizio (prima di #nameDecoration e #snowParticlesContainer)
+  nameElement.prepend(document.createTextNode(usernameText));
+  
+  
+  document.getElementById("ageText").innerText = cardData.age || '-';
+  document.getElementById("cardHobby").innerText = cardData.hobby;
+  
+  // Applica lo STILE NOME
+  const cardFront = document.getElementById("cardFront");
+  // Rimuovi tutte le classi di stile non relative all'avatar-container (es. stile nome)
+  cardFront.classList.remove('style-ice'); 
+  if (cardData.nameStyle && cardData.nameStyle !== 'default') {
+      cardFront.classList.add(cardData.nameStyle);
+  }
+  
+  // LOGICA DECORAZIONE: Applica la DECORAZIONE Sfondo Nome e gestisce l'animazione
+  if (cardData.nameStyle === 'style-ice') {
+      const decoUrl = DECORATION_MAP['snowflake'];
+      decorationElement.style.backgroundImage = `url('${decoUrl}')`;
+      decorationElement.style.opacity = 0.9;
+      // Avvia i fiocchi solo sulla card principale
+      startSnowParticles(nameElement, false); 
+  } else {
+      decorationElement.style.backgroundImage = 'none';
+      decorationElement.style.opacity = 0;
+      stopSnowParticles(nameElement, false); 
+  }
+
+  // Pre-carica i dati nei campi impostazioni
+  document.getElementById("settingsHobby").value = cardData.hobby;
+  document.getElementById("nameStyle").value = cardData.nameStyle || DEFAULT_NAME_STYLE; 
+  
+  // Reset Cornice Avatar (mantenuto solo il reset pulito)
+  const avatarContainer = document.getElementById("avatarContainer");
+  avatarContainer.className = 'avatar-container'; 
+
+
+  try {
+    const apiUrl = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${cardData.userId}&size=150x150&format=Png&isCircular=false`;
+    const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`;
+    const resp = await fetch(proxyUrl);
+    const data = await resp.json();
+    const robloxData = JSON.parse(data.contents);
+    let avatarUrl = "https://via.placeholder.com/150";
+    if (robloxData.data && robloxData.data[0].state === "Completed") {
+      avatarUrl = robloxData.data[0].imageUrl;
+    }
+    const img = document.getElementById("avatarImg");
+    img.src = avatarUrl;
+    img.onload = () => {
+        document.getElementById("cardFront").classList.remove("card-qr-visible");
+        document.getElementById("cardFront").classList.add("card-image-visible");
+        document.getElementById('qrIcon').src = QR_ICON_URL;
+    };
+  } catch (e) {
+    console.warn("Errore avatar:", e);
+    document.getElementById("avatarImg").src = "https://via.placeholder.com/150";
+  }
+
+  generateQR();
+  loadFriends(false); // Carica la lista amici ma NON attivare i fiocchi
+  document.getElementById("formPage").style.display = "none";
+  document.getElementById("loginFrame").style.display = "none";
+  document.getElementById("createPinFrame").style.display = "none";
+  document.getElementById("removeFriendFrame").style.display = "none";
+  document.getElementById("pinCheckFrame").style.display = "none"; // NUOVO
+  document.getElementById("pinConfirmFrame").style.display = "none"; // NUOVO
+  const cardPage = document.getElementById("cardPage");
+  cardPage.style.display = "block";
+  setTimeout(() => cardPage.classList.add("show"), 50);
+
+  const bottomBar = document.getElementById('bottomBar');
+  bottomBar.classList.add('show');
+}
+
+// FUNZIONE AGGIUNTA: QR contiene SOLO ID
+function generateQR() {
+  const cardData = getCardData();
+  if (!cardData) return;
+  const userId = cardData.userId; 
+  
+  // IL QR CONTIENE SOLO L'ID PRECEDUTO DA UN PREFISSO DI RICONOSCIMENTO
+  const qrData = `RobloxID:${userId}`;
+  const qrURL = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrData)}`;
+  document.getElementById('qrCode').src = qrURL;
+}
+
+function toggleQR() {
+    const cardFront = document.getElementById('cardFront');
+    const isQRVisible = cardFront.classList.contains('card-qr-visible');
+
+    if (isQRVisible) {
+        cardFront.classList.remove('card-qr-visible');
+        cardFront.classList.add('card-image-visible');
+    } else {
+        cardFront.classList.remove('card-image-visible');
+        cardFront.classList.add('card-qr-visible');
+    }
+    document.getElementById('qrIcon').src = QR_ICON_URL;
+}
+
+// *** FUNZIONE IMPOSTAZIONI AGGIORNATA ***
+async function saveSettings() {
+    let newHobby = document.getElementById("settingsHobby").value.trim();
+    let newNameStyle = document.getElementById("nameStyle").value; 
+
+    if (!newHobby) {
+        customAlert("Inserisci il tuo nuovo interesse!");
+        return;
+    }
+
+    let cardData = getCardData();
+    if (!cardData) {
+        customAlert("Crea prima la tua Card nella sezione Home!");
+        return;
+    }
+
+    // Aggiorna i campi necessari
+    cardData.hobby = newHobby;
+    cardData.nameStyle = newNameStyle; 
+    
+    // Usa la funzione di salvataggio IBRIDA (che aggiorna il timestamp e mantiene il PIN)
+    saveCardData(cardData.userId, cardData.age, cardData.hobby, cardData.nameColor, cardData.hobbyColor, cardData.nameStyle, cardData.pin); 
+
+    // Ricarica la card per applicare le modifiche e aggiornare il QR
+    // Dobbiamo ricaricare i dati salvati per ottenere il nuovo timestamp
+    const updatedCardData = getCardData(); 
+    await showSavedCard(updatedCardData);
+
+    // Riporta l'utente alla Home dopo il salvataggio
+    animateFrame(cardPage, homeBtn);
+    customAlert("Impostazioni Card aggiornate con successo!", "Successo!");
+}
+
+// *** FUNZIONE CAMBIA PIN ***
+/** Prepara il frame per l'inserimento del NUOVO PIN. */
+function openPinChangeFrame() {
+    const cardData = getCardData();
+    if (!cardData) return;
+    
+    // Pulisci e mostra il frame di creazione PIN
+    clearPinInputs("newPin");
+    document.querySelector('#createPinFrame h2').innerText = "Crea Nuovo PIN";
+    document.querySelector('#createPinFrame .btn:not(#updatePinBtn)').style.display = 'none'; // Nascondi registrazione
+    document.getElementById('updatePinBtn').style.display = 'block'; // Mostra aggiornamento
+    
+    // Salva l'ID utente e i dati per la modifica
+    currentUserIdForRegistration = cardData.userId;
+    tempCardData = cardData; // I dati originali sono necessari per il salvataggio
+    
+    animateFrame(createPinFrame, null);
+    document.getElementById("newPin1").focus();
+}
+
+/** Gestisce il secondo passo del Cambio PIN (Conferma). */
+async function updatePinInSettings() {
+    const pin = getPinFromInputs("newPin");
+    
+    if (!pin || pin.length !== 4) {
+        customAlert("Crea un PIN di 4 cifre.");
+        document.getElementById("newPin1").focus();
+        return;
+    }
+    
+    // 1. Salva il PIN temporaneamente
+    temporaryPin = pin;
+    
+    // 2. Sposta al frame di conferma PIN
+    document.getElementById('regPinConfirmBtn').style.display = 'none'; // Nascondi registrazione
+    document.getElementById('updatePinConfirmBtn').style.display = 'block'; // Mostra aggiornamento
+    document.getElementById('pinConfirmError').style.display = 'none'; // Nascondi errore precedente
+    document.querySelector('#pinConfirmFrame h2').innerText = "Conferma Nuovo PIN";
+    
+    clearPinInputs("confirmRegPin");
+    animateFrame(pinConfirmFrame, null);
+    document.getElementById("confirmRegPin1").focus();
+}
+
+/** Salva il nuovo PIN (flusso Aggiornamento Impostazioni). */
+async function updatePinInSettingsConfirmed(lastInput) {
+    const confirmPin = getPinFromInputs("confirmRegPin");
+    const errorMsg = document.getElementById("pinConfirmError");
+    errorMsg.style.display = 'none';
+
+    if (lastInput && (!confirmPin || confirmPin.length !== 4)) return;
+
+    if (!confirmPin || confirmPin.length !== 4) {
+        errorMsg.innerText = "Conferma il PIN di 4 cifre.";
+        errorMsg.style.display = 'block';
+        document.getElementById("confirmRegPin1").focus();
+        return;
+    }
+    if (temporaryPin !== confirmPin) {
+        errorMsg.innerText = "Il PIN e la conferma non corrispondono. Riprova.";
+        errorMsg.style.display = 'block';
+        clearPinInputs("confirmRegPin");
+        document.getElementById("confirmRegPin1").focus();
+        return;
+    }
+    
+    try {
+        const cardData = getCardData();
+        if (!cardData) throw new Error("Dati Card non disponibili.");
+        
+        // Aggiorna i dati della card con il nuovo PIN
+        saveCardData(cardData.userId, cardData.age, cardData.hobby, cardData.nameColor, cardData.hobbyColor, cardData.nameStyle, confirmPin);
+
+        // Torna alle impostazioni
+        animateFrame(settingsFrame, settingsBtn);
+        customAlert("PIN aggiornato con successo!", "Successo!");
+        
+        // Pulisci i campi
+        clearPinInputs("newPin");
+        clearPinInputs("confirmRegPin");
+        temporaryPin = null;
+        currentUserIdForRegistration = null;
+        tempCardData = {};
+        
+    } catch (e) {
+        console.error("Errore durante il salvataggio del PIN:", e);
+        customAlert("Si è verificato un errore durante il salvataggio del PIN. Riprova.", "Errore Server");
+    }
+}
+
+
+// GESTIONE RIMOZIONE AMICI
+function openRemoveFriendFrame() {
+    const friends = getFriends();
+    const list = document.getElementById('removeFriendList');
+    list.innerHTML = '';
+    
+    if (friends.length === 0) {
+        list.innerHTML = '<p style="text-align: center; margin-top: 15px;">Nessun amico da rimuovere.</p>';
+    } else {
+        friends.forEach(f => {
+            const div = document.createElement('div');
+            div.classList.add('friend-card', 'removable');
+            div.dataset.userId = f.userId; 
+
+            const infoContainer = document.createElement('div');
+            infoContainer.style.display = 'flex';
+            infoContainer.style.alignItems = 'center';
+            infoContainer.style.gap = '10px';
+
+            const img = document.createElement('img');
+            img.src = f.avatar;
+
+            const name = document.createElement('span');
+            name.classList.add('name');
+            name.innerText = f.name;
+            name.dataset.userId = f.userId; 
+
+            // Applica lo stile se presente (senza fiocchi attivi)
+            if (f.nameStyle && f.nameStyle !== 'default') {
+                name.classList.add(f.nameStyle);
+            }
+
+
+            const removeBtn = document.createElement('button');
+            removeBtn.classList.add('remove-friend-btn');
+            removeBtn.innerText = 'Rimuovi';
+            removeBtn.onclick = () => removeFriend(f.userId);
+            
+            infoContainer.appendChild(img);
+            infoContainer.appendChild(name);
+            div.appendChild(infoContainer);
+            div.appendChild(removeBtn);
+            list.appendChild(div);
+        });
+    }
+
+    animateFrame(removeFriendFrame, null); // Passiamo null per non attivare il pulsante in barra
+}
+
+/**
+ * Rimuove un amico per ID e aggiorna l'interfaccia.
+ * @param {string} userId - ID Roblox dell'amico da rimuovere
+ */
+function removeFriend(userId) {
+  let friends = getFriends();
+  friends = friends.filter(f => f.userId !== userId);
+  // Usa la funzione di salvataggio IBRIDA
+  saveFriends(friends);
+  customAlert("Amico rimosso con successo!", "Successo");
+  openRemoveFriendFrame(); // Ricarica il frame di rimozione
+  loadFriends(false); // Aggiorna la lista amici nell'altra sezione (senza fiocchi)
+}
+
+
+// NEVE GLOBALE
+const canvas = document.getElementById('snowCanvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+let snowflakes = [];
+for (let i = 0; i < 150; i++) {
+  snowflakes.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*4+1, d: Math.random()*2, sway: Math.random()*2, phase: Math.random()*2*Math.PI });
+}
+let angle = 0;
+function drawSnow() {
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  ctx.shadowBlur = 4;
+  ctx.shadowColor = "white";
+  ctx.beginPath();
+  for (let f of snowflakes) {
+    ctx.moveTo(f.x, f.y);
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI*2, true);
+  }
+  ctx.fill();
+  updateSnow();
+}
+function updateSnow() {
+  angle += 0.01;
+  for (let f of snowflakes) {
+    f.y += Math.pow(f.d + 0.5, 2);
+    f.x += Math.sin(angle + f.phase) * f.sway;
+    if (f.y > h) {
+      f.y = -f.r;
+      f.x = Math.random() * w;
+      f.phase = Math.random() * 2 * Math.PI;
+    }
+  }
+}
+setInterval(drawSnow, 33);
+
+// --- FRAME AMICI + BARRA ---
+const homeBtn = document.getElementById('homeBtn');
+const friendsBtn = document.getElementById('friendsBtn');
+const updatesBtn = document.getElementById('updatesBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+
+const updatesFrame = document.getElementById('updatesFrame');
+const settingsFrame = document.getElementById('settingsFrame'); 
+const friendsFrame = document.getElementById('friendsFrame');
+const removeFriendFrame = document.getElementById('removeFriendFrame'); 
+const friendsList = document.getElementById('friendsList');
+const formPage = document.getElementById('formPage'); // Registrazione
+const cardPage = document.getElementById('cardPage'); // Card Visuale
+const loginFrame = document.getElementById('loginFrame'); // Login
+const createPinFrame = document.getElementById('createPinFrame'); // Crea PIN
+
+
+// Funzione di animazione
+function animateFrame(frame, btn) {
+  document.querySelectorAll('.bar-btn').forEach(b => b.classList.remove('active'));
+  
+  if(btn) {
+    btn.classList.add('active');
+  }
+  
+  // 1. GESTIONE GENERALE VISTA
+  formPage.style.display = 'none';
+  cardPage.style.display = 'none';
+  friendsFrame.style.display = 'none';
+  updatesFrame.style.display = 'none';
+  settingsFrame.style.display = 'none';
+  removeFriendFrame.style.display = 'none'; 
+  loginFrame.style.display = 'none'; 
+  createPinFrame.style.display = 'none'; 
+  pinCheckFrame.style.display = 'none';
+  pinConfirmFrame.style.display = 'none';
+  
+  // 2. GESTIONE ANIMAZIONI FIOCCHI
+  const cardData = getCardData();
+  const nameElement = document.getElementById('cardName');
+
+  const isCardPage = frame === cardPage && cardData;
+  const isFriendsFrameActive = frame === friendsFrame || frame === removeFriendFrame; 
+
+  if (isCardPage && cardData && cardData.nameStyle === 'style-ice') {
+      startSnowParticles(nameElement, false);
+  } else {
+      stopSnowParticles(nameElement, false);
+  }
+  
+  // Gestione Amici: MAI ATTIVARE I FIOCCHI SUI NOMI DEGLI AMICI
+  if (isFriendsFrameActive) {
+      stopAllFriendSnowAnimations();
+      // Non carichiamo gli amici qui, 'loadFriends' viene chiamato DOPO 'syncAllFriends'
+  } else {
+      stopAllFriendSnowAnimations(); 
+      if(cardData) loadFriends(false); 
+  }
+
+  // 3. APPLICAZIONI FRAME SPECIFICHE
+  if (frame === settingsFrame && cardData) {
+      document.getElementById('settingsHobby').value = cardData.hobby;
+      document.getElementById('nameStyle').value = cardData.nameStyle;
+      // Nascondi il pulsante di aggiornamento PIN e mostra quello di registrazione (solo per default)
+      document.getElementById('updatePinBtn').style.display = 'none';
+      // Pulisci i campi PIN in caso di riapertura
+      clearPinInputs("newPin");
+      clearPinInputs("confirmRegPin");
+      document.getElementById('regPinConfirmBtn').style.display = 'block'; 
+      document.getElementById('updatePinConfirmBtn').style.display = 'none'; 
+      document.querySelector('#createPinFrame h2').innerText = "Crea il tuo PIN";
+  }
+
+  // 4. DISPLAY FRAME
+  frame.style.display = 'block';
+  frame.classList.remove('show');
+  frame.style.opacity = 0;
+  frame.style.transform = 'scale(0.9)';
+  setTimeout(() => {
+    frame.classList.add('show');
+    frame.style.transition = 'all 0.5s ease-out';
+    frame.style.opacity = 1;
+    frame.style.transform = 'scale(1)';
+  }, 50);
+}
+
+// Event listener con gestione dello stato attivo
+updatesBtn.addEventListener('click', () => {
+    animateFrame(updatesFrame, updatesBtn);
+});
+
+homeBtn.addEventListener('click', () => {
+    const cardData = getCardData();
+    let targetFrame;
+    if (cardData && cardData.pin) {
+        targetFrame = cardPage;
+    } else {
+        targetFrame = loginFrame; // Se non c'è Card o PIN, mostra il login
+    }
+    animateFrame(targetFrame, homeBtn);
+});
+
+// *** MODIFICATO: PULSANTE AMICI CON SYNC AUTOMATICO ***
+friendsBtn.addEventListener('click', async () => {
+    const cardData = getCardData();
+    if (!cardData || !cardData.pin) {
+        customAlert("Devi prima accedere alla tua Card per gestire gli Amici!");
+        animateFrame(loginFrame, homeBtn);
+        return;
+    }
+    // 1. Mostra subito la pagina amici (mostrerà i dati vecchi per un istante)
+    animateFrame(friendsFrame, friendsBtn); 
+    
+    // 2. Avvia la sincronizzazione e ATTENDI che finisca
+    await syncAllFriends();
+    
+    // 3. Ricarica la lista amici nell'interfaccia con i dati aggiornati
+    loadFriends(false); 
+});
+
+settingsBtn.addEventListener('click', () => {
+    const cardData = getCardData();
+    if (!cardData || !cardData.pin) {
+        customAlert("Devi prima accedere alla tua Card per modificare le Impostazioni!");
+        animateFrame(loginFrame, homeBtn);
+        return;
+    }
+    animateFrame(settingsFrame, settingsBtn);
+});
+
+
+// FUNZIONE AGGIUNTA: Ottiene l'URL dell'avatar tramite API Roblox
+async function getAvatarUrlFromId(userId) {
+    try {
+        const apiUrl = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`;
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`;
+        const resp = await fetch(proxyUrl);
+        const data = await resp.json();
+        const robloxData = JSON.parse(data.contents);
+        if (robloxData.data && robloxData.data[0].state === "Completed") {
+            return robloxData.data[0].imageUrl;
+        }
+        return "https://via.placeholder.com/150";
+    } catch (e) {
+        console.warn("Errore recuperando avatar amico:", e);
+        return "https://via.placeholder.com/150";
+    }
+}
+
+/**
+ * Recupera i dati di un amico dal server Sheety (Scarica tutto e filtra).
+ * @param {string} userId - ID Roblox dell'amico da cercare.
+ * @returns {object|null} I dati dell'amico o null se non trovato.
+ */
+async function getFriendCardFromServer(userId) {
+    try {
+        // Sheety: Scarica tutto e filtra per userId (costo di performance)
+        const response = await fetch(SHEET_URL);
+        
+        if (!response.ok) {
+            throw new Error(`Errore HTTP! Stato: ${response.status}. URL: ${SHEET_URL}`);
+        }
+        
+        const data = await response.json();
+        const rows = data[SHEET_NAME] || [];
+        const row = rows.find(r => r.userId && r.userId.toString() === userId.toString());
+
+        if (row) {
+            // Recupera Dati Aggiuntivi da Roblox in parallelo
+            const [name, avatarUrl] = await Promise.all([
+                getUsernameFromId(row.userId),
+                getAvatarUrlFromId(row.userId)
+            ]);
+            
+            return {
+                userId: row.userId.toString(), 
+                name: name || row.userId.toString(),
+                avatar: avatarUrl,
+                hobby: row.hobby,
+                nameStyle: row.nameStyle || DEFAULT_NAME_STYLE,
+                lastUpdated: row.lastUpdated || new Date(0).toISOString(),
+                rowId: row.id // ID Sheety
+            };
+        } else {
+            return null; 
+        }
+    } catch (error) {
+        console.error("Errore nel caricamento della card amico dal server (Sheety):", error);
+        return null;
+    }
+}
+
+
+// UPLOAD QR FRIENDS (AGGIORNATO ALLA LOGICA SOLO ID)
+const uploadQRBtn = document.getElementById('uploadQRBtn');
+const qrFileInput = document.getElementById('qrFileInput');
+uploadQRBtn.addEventListener('click', () => qrFileInput.click());
+
+qrFileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const ctx2 = c.getContext('2d');
+    ctx2.drawImage(img, 0, 0);
+    const imageData = ctx2.getImageData(0,0, c.width, c.height);
+    const code = jsQR(imageData.data, c.width, c.height);
+    
+    // Reset file input per poter ricaricare lo stesso file in caso di errore
+    e.target.value = ''; 
+
+    if (code) {
+      try {
+        const qrContent = code.data.trim();
+        
+        // Verifica che il QR contenga il prefisso "RobloxID:"
+        if (!qrContent.startsWith('RobloxID:')) throw "QR Code non &egrave; un ID Roblox valido o &egrave; un formato vecchio."; 
+        
+        const userId = qrContent.replace('RobloxID:', '').trim(); // <-- ESTRAE L'ID NUMERICO
+        
+        if (!userId || isNaN(parseInt(userId))) throw "ID Roblox non valido o mancante.";
+        
+        // Chiama la nuova funzione di aggiunta che cerca sul server
+        updateFriendIfNewer(userId); 
+
+      } catch(e) {
+        customAlert(`QR non valido! Dettaglio: ${e}`);
+      }
+    } else {
+      customAlert("QR non trovato!");
+    }
+  };
+});
+
+
+/**
+ * Controlla il timestamp e aggiorna l'amico solo se i dati sul server sono piÃ¹ recenti.
+ * @param {string} scannedUserId - ID Roblox scansionato.
+ */
+async function updateFriendIfNewer(scannedUserId) {
+    // 1. Cerca i dati aggiornati dell'amico sul server
+    const newFriendData = await getFriendCardFromServer(scannedUserId);
+    
+    if (!newFriendData) {
+        customAlert("Card Amico non trovata sul server (Sheety)! Assicurati che l'amico l'abbia creata.");
+        return;
+    }
+
+    let friends = getFriends();
+    // Filtra per assicurarsi che non si stia aggiungendo la propria card
+    const myCard = getCardData();
+    if (myCard && newFriendData.userId === myCard.userId) {
+        customAlert("Non puoi aggiungere la tua Card!");
+        return;
+    }
+
+    const existingFriend = friends.find(f => f.userId === newFriendData.userId);
+
+    let updated = false;
+
+    if (existingFriend) {
+        // Se l'amico esiste, controlla il timestamp
+        const existingTimestamp = existingFriend.lastUpdated ? new Date(existingFriend.lastUpdated) : new Date(0);
+        const newTimestamp = new Date(newFriendData.lastUpdated);
+
+        if (newTimestamp > existingTimestamp) {
+            // I dati del SERVER sono PIÃ™ RECENTI
+            const updatedFriend = { ...existingFriend, ...newFriendData };
+            const existingIndex = friends.findIndex(f => f.userId === newFriendData.userId);
+            friends[existingIndex] = updatedFriend;
+            updated = true;
+            customAlert(`Amico ${newFriendData.name} AGGIORNATO dal Server!`);
+        } else {
+            // I dati del SERVER sono VECCHI o UGUALI
+            customAlert(`Amico ${newFriendData.name} giÃ  presente. Nessun aggiornamento necessario.`);
+        }
+    } else {
+        // L'amico non esiste, aggiungi
+        friends.push(newFriendData);
+        updated = true;
+        customAlert(`Amico ${newFriendData.name} AGGIUNTO dal Server!`);
+    }
+
+    if (updated) {
+        saveFriends(friends); // Salva in locale E sincronizza con il tuo server
+    }
+  
+    // Ricarica l'interfaccia della lista amici per riflettere i cambiamenti
+    if (friendsFrame.style.display === 'block') {
+        loadFriends(false); 
+    }
+}
+
+
+/**
+ * Crea l'elemento HTML visivo per l'amico.
+ * @param {object} friendData - Oggetto amico
+ * @param {boolean} activateSnow - NON USATO. I fiocchi sono disattivati per gli amici.
+ */
+function addFriendCard(friendData, activateSnow) {
+  const div = document.createElement('div');
+  div.classList.add('friend-card');
+  div.dataset.userId = friendData.userId; 
+
+  const img = document.createElement('img');
+  img.src = friendData.avatar;
+
+  const info = document.createElement('div');
+  info.classList.add('info');
+
+  const name = document.createElement('div');
+  name.classList.add('name');
+  name.dataset.userId = friendData.userId; 
+  
+  // Applica lo stile Ghiaccio se presente
+  if (friendData.nameStyle && friendData.nameStyle !== 'default') {
+      name.classList.add(friendData.nameStyle);
+  }
+  
+  const nameText = document.createTextNode(friendData.name);
+  name.appendChild(nameText);
+  
+  const hob = document.createElement('div');
+  hob.classList.add('hobby');
+  hob.innerText = friendData.hobby;
+
+  info.appendChild(name);
+  info.appendChild(hob);
+
+  div.appendChild(img);
+  div.appendChild(info);
+  friendsList.appendChild(div);
+}
+
+// *** NUOVA FUNZIONE: Sincronizzazione Automatica Amici ***
+/**
+ * Sincronizza l'intera lista amici locale con il server.
+ * Controlla il timestamp di ogni amico e aggiorna se necessario.
+ */
+async function syncAllFriends() {
+    console.log("Avvio sincronizzazione amici in background...");
+    let friends = getFriends();
+    if (friends.length === 0) {
+        console.log("Nessun amico da sincronizzare.");
+        return; // Niente da fare
+    }
+
+    let updatedCount = 0;
+
+    // Usiamo Promise.all per eseguire i controlli in parallelo (più veloce)
+    const updateChecks = friends.map(async (existingFriend) => {
+        
+        // Controlliamo se l'amico ha ancora una card sul server
+        // Usiamo la funzione che già gestisce errori e ID stringa
+        const newFriendData = await getFriendCardFromServer(existingFriend.userId);
+
+        if (newFriendData) {
+            // Se l'amico esiste ancora, confrontiamo i timestamp
+            const existingTimestamp = existingFriend.lastUpdated ? new Date(existingFriend.lastUpdated) : new Date(0);
+            const newTimestamp = new Date(newFriendData.lastUpdated);
+
+            if (newTimestamp > existingTimestamp) {
+                // Trovato un aggiornamento!
+                updatedCount++;
+                return newFriendData; // Ritorna i dati NUOVI
+            }
+        }
+        // Se l'amico non è stato trovato (newFriendData è null) o non è aggiornato,
+        // manteniamo i dati vecchi.
+        return existingFriend; 
+    });
+
+    // Attendi che tutti i controlli siano finiti
+    const updatedFriendsList = await Promise.all(updateChecks);
+
+    // Salviamo la nuova lista solo se ci sono stati cambiamenti
+    if (updatedCount > 0) {
+        saveFriends(updatedFriendsList); // Salva in locale E sincronizza col TUO server
+        console.log(`Sincronizzazione completata. ${updatedCount} amici aggiornati.`);
+    } else {
+        console.log("Sincronizzazione completata. Nessun aggiornamento necessario.");
+    }
+}
+</script>
+</body>
+</html>
